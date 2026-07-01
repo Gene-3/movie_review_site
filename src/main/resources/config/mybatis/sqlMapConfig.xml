@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-config.dtd">
+
+<configuration>
+
+	<typeAliases>
+		<typeAlias type="kr.ac.kopo.movie.vo.MovieVO" alias="movieVO"/>
+		<typeAlias type="kr.ac.kopo.review.vo.ReviewVO" alias="reviewVO"/>
+		<typeAlias type="kr.ac.kopo.user.vo.UserVO" alias="userVO"/>
+		<typeAlias type="kr.ac.kopo.cast.vo.CastVO" alias="castVO"/>
+		<typeAlias type="kr.ac.kopo.favorite.vo.FavoriteVO" alias="favoriteVO"/>
+		<typeAlias type="kr.ac.kopo.review.vo.ReviewReactionVO" alias="reactionVO"/>
+		<typeAlias type="kr.ac.kopo.report.vo.ReportVO" alias="reportVO"/>
+		<typeAlias type="kr.ac.kopo.notification.vo.NotificationVO" alias="notificationVO"/>
+	</typeAliases>
+
+</configuration>

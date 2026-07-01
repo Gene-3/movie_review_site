@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="user.dao.UserDAO">
+
+	<insert id="insert" parameterType="userVO">
+		insert into t_user(no, username, nickname, face_registered, face_encoding, password, role)
+		 values(seq_t_user_no.nextval, #{username}, #{nickname}, #{faceRegistered}, #{faceEncoding, jdbcType=CLOB}, #{password, jdbcType=VARCHAR}, #{role, jdbcType=VARCHAR})
+	</insert>
+
+	<select id="selectByUsername" parameterType="String" resultType="userVO">
+		select no, username, nickname
+		     , face_registered as faceRegistered
+		     , face_encoding as faceEncoding
+		     , to_char(reg_date, 'yyyy-mm-dd') as regDate
+		     , password, role
+		  from t_user
+		 where username = #{username}
+	</select>
+
+	<select id="selectByNickname" parameterType="String" resultType="userVO">
+		select no, username, nickname
+		     , face_registered as faceRegistered
+		  from t_user
+		 where nickname = #{nickname}
+	</select>
+
+	<select id="selectAllFaceUsers" resultType="userVO">
+		select no, username, nickname
+		     , face_registered as faceRegistered
+		     , face_encoding as faceEncoding
+		     , password, role
+		  from t_user
+		 where face_registered = 'Y'
+		   and face_encoding is not null
+	</select>
+
+	<select id="selectByNo" parameterType="int" resultType="userVO">
+		select no, username, nickname
+		     , face_registered as faceRegistered
+		     , to_char(reg_date, 'yyyy-mm-dd') as regDate
+		     , password, role
+		  from t_user
+		 where no = #{no}
+	</select>
+
+	<select id="selectAll" resultType="userVO">
+		select no, username, nickname
+		     , face_registered as faceRegistered
+		     , to_char(reg_date, 'yyyy-mm-dd') as regDate
+		     , role
+		  from t_user
+		 order by no
+	</select>
+
+	<delete id="deleteByNo" parameterType="int">
+		delete from t_user where no = #{no}
+	</delete>
+
+	<update id="updateNickname" parameterType="userVO">
+		update t_user set nickname = #{nickname} where no = #{no}
+	</update>
+
+	<update id="updatePassword" parameterType="userVO">
+		update t_user set password = #{password} where no = #{no}
+	</update>
+
+	<update id="updateFace" parameterType="userVO">
+		update t_user
+		   set face_registered = 'Y'
+		     , face_encoding = #{faceEncoding, jdbcType=CLOB}
+		 where no = #{no}
+	</update>
+
+</mapper>

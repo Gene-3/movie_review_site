@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cast.dao.CastDAO">
+
+	<select id="selectByMovie" parameterType="int" resultType="castVO">
+		select no, movie_no as movieNo, actor_name as actorName
+		     , char_name as charName, ord
+		  from t_cast
+		 where movie_no = #{movieNo}
+		 order by ord
+	</select>
+
+	<select id="selectMoviesByActor" parameterType="String" resultType="movieVO">
+		select m.no, m.title, m.original_title as originalTitle
+		     , m.korean_title as koreanTitle, m.release_year as releaseYear
+		     , m.avg_rating as avgRating, m.review_count as reviewCount
+		     , m.poster_url as posterUrl, m.genre
+		  from t_movie m
+		 inner join t_cast c on m.no = c.movie_no
+		 where lower(c.actor_name) like '%' || lower(#{actorName}) || '%'
+		 order by m.avg_rating desc
+	</select>
+
+</mapper>

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="movie.dao.MovieDAO">
+
+	<select id="selectList" resultType="movieVO">
+		select no, title, original_title as originalTitle
+		     , korean_title as koreanTitle, release_year as releaseYear
+		     , avg_rating as avgRating, review_count as reviewCount
+		     , poster_url as posterUrl, genre
+		     , is_new as isNew, backdrop_url as backdropUrl
+		  from t_movie
+		 order by avg_rating desc, review_count desc
+	</select>
+
+	<select id="selectOne" parameterType="int" resultType="movieVO">
+		select no, title, original_title as originalTitle
+		     , korean_title as koreanTitle, release_year as releaseYear
+		     , avg_rating as avgRating, review_count as reviewCount
+		     , poster_url as posterUrl, genre
+		     , is_new as isNew, backdrop_url as backdropUrl
+		     , director, synopsis, runtime, age_rating as ageRating
+		  from t_movie
+		 where no = #{no}
+	</select>
+
+	<select id="searchByKeyword" parameterType="String" resultType="movieVO">
+		select no, title, original_title as originalTitle
+		     , korean_title as koreanTitle, release_year as releaseYear
+		     , avg_rating as avgRating, review_count as reviewCount
+		     , poster_url as posterUrl, genre
+		  from t_movie
+		 where lower(title) like '%' || lower(#{keyword}) || '%'
+		    or lower(korean_title) like '%' || lower(#{keyword}) || '%'
+		    or lower(director) like '%' || lower(#{keyword}) || '%'
+		 order by avg_rating desc
+	</select>
+
+	<select id="selectByDirector" parameterType="String" resultType="movieVO">
+		select no, title, original_title as originalTitle
+		     , korean_title as koreanTitle, release_year as releaseYear
+		     , avg_rating as avgRating, review_count as reviewCount
+		     , poster_url as posterUrl, genre, director
+		  from t_movie
+		 where director = #{director}
+		 order by release_year desc
+	</select>
+
+	<select id="selectByGenre" parameterType="String" resultType="movieVO">
+		select no, title, original_title as originalTitle
+		     , korean_title as koreanTitle, release_year as releaseYear
+		     , avg_rating as avgRating, review_count as reviewCount
+		     , poster_url as posterUrl, genre
+		  from t_movie
+		 where genre like '%' || #{genre} || '%'
+		 order by avg_rating desc
+	</select>
+
+	<select id="selectTopRated" resultType="movieVO">
+		select * from (
+			select no, title, original_title as originalTitle
+			     , korean_title as koreanTitle, release_year as releaseYear
+			     , avg_rating as avgRating, review_count as reviewCount
+			     , poster_url as posterUrl, genre
+			  from t_movie
+			 where review_count >= 3
+			 order by avg_rating desc
+		) where rownum &lt;= 10
+	</select>
+
+	<select id="selectMostReviewed" resultType="movieVO">
+		select * from (
+			select no, title, original_title as originalTitle
+			     , korean_title as koreanTitle, release_year as releaseYear
+			     , avg_rating as avgRating, review_count as reviewCount
+			     , poster_url as posterUrl, genre
+			  from t_movie
+			 order by review_count desc, avg_rating desc
+		) where rownum &lt;= 10
+	</select>
+
+	<select id="selectListSorted" parameterType="map" resultType="movieVO">
+		select * from (
+			select rownum as rn, m.* from (
+				select no, title, original_title as originalTitle
+				     , korean_title as koreanTitle, release_year as releaseYear
+				     , avg_rating as avgRating, review_count as reviewCount
+				     , poster_url as posterUrl, genre, is_new as isNew
+				  from t_movie
+				 where poster_url is not null
+				<choose>
+					<when test="sort == 'year'">order by release_year desc</when>
+					<when test="sort == 'reviews'">order by review_count desc, avg_rating desc</when>
+					<otherwise>order by avg_rating desc, review_count desc</otherwise>
+				</choose>
+			) m
+		) where rn &gt; #{offset} and rn &lt;= #{offset} + #{limit}
+	</select>
+
+	<select id="selectForAutocomplete" parameterType="String" resultType="movieVO">
+		select * from (
+			select no, title, korean_title as koreanTitle, poster_url as posterUrl,
+			       avg_rating as avgRating, release_year as releaseYear
+			  from t_movie
+			 where lower(title) like '%' || lower(#{keyword}) || '%'
+			    or lower(korean_title) like '%' || lower(#{keyword}) || '%'
+			 order by avg_rating desc
+		) where rownum &lt;= 15
+	</select>
+
+	<select id="selectNewMovies" resultType="movieVO">
+		select no, title, original_title as originalTitle
+		     , korean_title as koreanTitle, release_year as releaseYear
+		     , avg_rating as avgRating, review_count as reviewCount
+		     , poster_url as posterUrl, genre
+		     , is_new as isNew, backdrop_url as backdropUrl
+		  from t_movie
+		 where is_new = 'Y'
+		 order by release_year desc
+	</select>
+
+	<select id="selectByGenreLimit" parameterType="map" resultType="movieVO">
+		select * from (
+			select no, title, original_title as originalTitle
+			     , korean_title as koreanTitle, release_year as releaseYear
+			     , avg_rating as avgRating, review_count as reviewCount
+			     , poster_url as posterUrl, genre
+			  from t_movie
+			 where genre like '%' || #{genre} || '%'
+			   and poster_url is not null
+			 order by avg_rating desc
+		) where rownum &lt;= #{limit}
+	</select>
+
+	<select id="selectTotalCount" resultType="int">
+		select count(*) from t_movie where poster_url is not null
+	</select>
+
+	<select id="selectByCountryGenreLimit" parameterType="map" resultType="movieVO">
+		select * from (
+			select no, title, original_title as originalTitle
+			     , korean_title as koreanTitle, release_year as releaseYear
+			     , avg_rating as avgRating, review_count as reviewCount
+			     , poster_url as posterUrl, genre
+			  from t_movie
+			 where country = #{country}
+			   and genre like '%' || #{genre} || '%'
+			   and poster_url is not null
+			 order by avg_rating desc
+		) where rownum &lt;= #{limit}
+	</select>
+
+	<update id="updateStats" parameterType="movieVO">
+		update t_movie
+		   set avg_rating = (select nvl(round(avg(rating), 1), 0) from t_review where movie_no = #{no})
+		     , review_count = (select count(*) from t_review where movie_no = #{no})
+		 where no = #{no}
+	</update>
+
+	<insert id="insert" parameterType="movieVO">
+		insert into t_movie(no, title, original_title, korean_title, release_year, poster_url, genre, director, synopsis, runtime, country, age_rating)
+		values(seq_t_movie_no.nextval, #{title}, #{originalTitle, jdbcType=VARCHAR}, #{koreanTitle, jdbcType=VARCHAR}, #{releaseYear}, #{posterUrl, jdbcType=VARCHAR}, #{genre, jdbcType=VARCHAR}, #{director, jdbcType=VARCHAR}, #{synopsis, jdbcType=CLOB}, #{runtime, jdbcType=NUMERIC}, #{country, jdbcType=VARCHAR}, #{ageRating, jdbcType=VARCHAR})
+	</insert>
+
+	<update id="update" parameterType="movieVO">
+		update t_movie
+		<set>
+			title = #{title},
+			original_title = #{originalTitle, jdbcType=VARCHAR},
+			<if test="koreanTitle != null">korean_title = #{koreanTitle, jdbcType=VARCHAR},</if>
+			release_year = #{releaseYear},
+			poster_url = #{posterUrl, jdbcType=VARCHAR},
+			genre = #{genre, jdbcType=VARCHAR},
+			director = #{director, jdbcType=VARCHAR},
+			<if test="synopsis != null">synopsis = #{synopsis, jdbcType=CLOB},</if>
+		</set>
+		where no = #{no}
+	</update>
+
+	<delete id="delete" parameterType="int">
+		delete from t_movie where no = #{no}
+	</delete>
+
+</mapper>

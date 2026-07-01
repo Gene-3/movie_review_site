@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="notification.dao.NotificationDAO">
+
+	<insert id="insert" parameterType="notificationVO">
+		insert into t_notification(no, user_no, message, review_no)
+		values(seq_t_notification_no.nextval, #{userNo}, #{message}, #{reviewNo, jdbcType=NUMERIC})
+	</insert>
+
+	<select id="selectByUser" parameterType="int" resultType="notificationVO">
+		select no, user_no as userNo, message
+		     , is_read as isRead, review_no as reviewNo
+		     , to_char(reg_date, 'yyyy-mm-dd hh24:mi') as regDate
+		  from t_notification
+		 where user_no = #{userNo}
+		 order by reg_date desc
+	</select>
+
+	<select id="countUnread" parameterType="int" resultType="int">
+		select count(*) from t_notification where user_no = #{userNo} and is_read = 'N'
+	</select>
+
+	<update id="markRead" parameterType="int">
+		update t_notification set is_read = 'Y' where no = #{no}
+	</update>
+
+	<update id="markAllRead" parameterType="int">
+		update t_notification set is_read = 'Y' where user_no = #{userNo} and is_read = 'N'
+	</update>
+
+</mapper>

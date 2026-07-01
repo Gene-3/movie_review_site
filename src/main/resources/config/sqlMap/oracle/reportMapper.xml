@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="report.dao.ReportDAO">
+
+	<insert id="insert" parameterType="reportVO">
+		insert into t_report(no, review_no, reporter_no, reason)
+		values(seq_t_report_no.nextval, #{reviewNo}, #{reporterNo}, #{reason})
+	</insert>
+
+	<select id="selectAll" resultType="reportVO">
+		select rp.no, rp.review_no as reviewNo, rp.reporter_no as reporterNo
+		     , rp.reason, rp.status
+		     , to_char(rp.reg_date, 'yyyy-mm-dd hh24:mi') as regDate
+		     , u.nickname as reporterNickname
+		     , rv.content as reviewContent
+		     , rv.movie_no as reviewMovieNo
+		     , m.title as movieTitle
+		     , m.korean_title as movieKoreanTitle
+		  from t_report rp
+		  left join t_user u on rp.reporter_no = u.no
+		  left join t_review rv on rp.review_no = rv.no
+		  left join t_movie m on rv.movie_no = m.no
+		 order by rp.reg_date desc
+	</select>
+
+	<select id="selectPending" resultType="reportVO">
+		select rp.no, rp.review_no as reviewNo, rp.reporter_no as reporterNo
+		     , rp.reason, rp.status
+		     , to_char(rp.reg_date, 'yyyy-mm-dd hh24:mi') as regDate
+		     , u.nickname as reporterNickname
+		     , rv.content as reviewContent
+		     , rv.movie_no as reviewMovieNo
+		     , m.title as movieTitle
+		     , m.korean_title as movieKoreanTitle
+		  from t_report rp
+		  left join t_user u on rp.reporter_no = u.no
+		  left join t_review rv on rp.review_no = rv.no
+		  left join t_movie m on rv.movie_no = m.no
+		 where rp.status = 'PENDING'
+		 order by rp.reg_date desc
+	</select>
+
+	<select id="countPending" resultType="int">
+		select count(*) from t_report where status = 'PENDING'
+	</select>
+
+	<update id="updateStatus" parameterType="reportVO">
+		update t_report set status = #{status} where no = #{no}
+	</update>
+
+	<delete id="deleteByReviewNo" parameterType="int">
+		delete from t_report where review_no = #{reviewNo}
+	</delete>
+
+</mapper>

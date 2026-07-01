@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="favorite.dao.FavoriteDAO">
+
+	<insert id="insert" parameterType="favoriteVO">
+		insert into t_favorite(user_no, movie_no)
+		 values(#{userNo}, #{movieNo})
+	</insert>
+
+	<delete id="delete" parameterType="favoriteVO">
+		delete from t_favorite
+		 where user_no = #{userNo} and movie_no = #{movieNo}
+	</delete>
+
+	<select id="count" parameterType="favoriteVO" resultType="int">
+		select count(*) from t_favorite
+		 where user_no = #{userNo} and movie_no = #{movieNo}
+	</select>
+
+	<select id="selectMovies" parameterType="int" resultType="movieVO">
+		select m.no, m.title, m.original_title as originalTitle
+		     , m.korean_title as koreanTitle, m.release_year as releaseYear
+		     , m.avg_rating as avgRating, m.review_count as reviewCount
+		     , m.poster_url as posterUrl, m.genre
+		  from t_movie m
+		 inner join t_favorite f on m.no = f.movie_no
+		 where f.user_no = #{userNo}
+		 order by f.reg_date desc
+	</select>
+
+</mapper>

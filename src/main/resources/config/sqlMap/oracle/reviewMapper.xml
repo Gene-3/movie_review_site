@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="review.dao.ReviewDAO">
+
+	<select id="selectListByMovie" parameterType="int" resultType="reviewVO">
+		select r.no, r.movie_no as movieNo, r.user_no as userNo
+		     , r.rating, r.content
+		     , to_char(r.reg_date, 'yyyy-mm-dd hh24:mi') as regDate
+		     , nvl(u.nickname, nvl(r.guest_name, '익명')) as nickname
+		     , nvl(r.like_count, 0) as likeCount
+		     , nvl(r.dislike_count, 0) as dislikeCount
+		  from t_review r
+		  left join t_user u on r.user_no = u.no
+		 where r.movie_no = #{movieNo}
+		 order by r.reg_date desc
+	</select>
+
+	<select id="selectOne" parameterType="int" resultType="reviewVO">
+		select r.no, r.movie_no as movieNo, r.user_no as userNo
+		     , r.rating, r.content
+		     , to_char(r.reg_date, 'yyyy-mm-dd hh24:mi') as regDate
+		     , nvl(r.like_count, 0) as likeCount
+		     , nvl(r.dislike_count, 0) as dislikeCount
+		  from t_review r
+		 where r.no = #{no}
+	</select>
+
+	<insert id="insert" parameterType="reviewVO">
+		insert into t_review(no, movie_no, user_no, rating, content)
+		 values(seq_t_review_no.nextval, #{movieNo}, #{userNo}, #{rating}, #{content, jdbcType=CLOB})
+	</insert>
+
+	<delete id="delete" parameterType="int">
+		delete from t_review where no = #{no}
+	</delete>
+
+	<update id="update" parameterType="reviewVO">
+		update t_review
+		   set rating = #{rating}
+		     , content = #{content, jdbcType=CLOB}
+		     , reg_date = sysdate
+		 where no = #{no}
+	</update>
+
+	<select id="selectListByUser" parameterType="int" resultType="reviewVO">
+		select r.no, r.movie_no as movieNo, r.user_no as userNo
+		     , r.rating, r.content
+		     , to_char(r.reg_date, 'yyyy-mm-dd hh24:mi') as regDate
+		     , m.title as movieTitle
+		  from t_review r
+		  join t_movie m on r.movie_no = m.no
+		 where r.user_no = #{userNo}
+		 order by r.reg_date desc
+	</select>
+
+	<select id="selectByUserAndMovie" parameterType="map" resultType="reviewVO">
+		select no, movie_no as movieNo, user_no as userNo, rating, content
+		  from t_review
+		 where user_no = #{userNo}
+		   and movie_no = #{movieNo}
+		 fetch first 1 rows only
+	</select>
+
+	<insert id="insertAdminReview" parameterType="reviewVO">
+		insert into t_review(no, movie_no, user_no, rating, content, guest_name)
+		 values(seq_t_review_no.nextval, #{movieNo}, #{userNo, jdbcType=NUMERIC}, #{rating}, #{content, jdbcType=CLOB}, #{guestName, jdbcType=VARCHAR})
+	</insert>
+
+	<delete id="deleteByMovie" parameterType="int">
+		delete from t_review where movie_no = #{movieNo}
+	</delete>
+
+	<select id="selectAll" resultType="reviewVO">
+		select r.no, r.movie_no as movieNo, r.user_no as userNo
+		     , r.rating, r.content
+		     , to_char(r.reg_date, 'yyyy-mm-dd hh24:mi') as regDate
+		     , nvl(u.nickname, '익명') as nickname
+		     , m.title as movieTitle
+		     , m.korean_title as movieKoreanTitle
+		     , nvl(r.like_count, 0) as likeCount
+		     , nvl(r.dislike_count, 0) as dislikeCount
+		  from t_review r
+		  left join t_user u on r.user_no = u.no
+		  left join t_movie m on r.movie_no = m.no
+		 order by r.reg_date desc
+	</select>
+
+	<!-- Reaction queries -->
+	<select id="selectReaction" parameterType="reactionVO" resultType="reactionVO">
+		select no, review_no as reviewNo, user_no as userNo, reaction_type as reactionType
+		  from t_review_reaction
+		 where review_no = #{reviewNo} and user_no = #{userNo}
+	</select>
+
+	<insert id="insertReaction" parameterType="reactionVO">
+		insert into t_review_reaction(no, review_no, user_no, reaction_type)
+		values(seq_t_reaction_no.nextval, #{reviewNo}, #{userNo}, #{reactionType})
+	</insert>
+
+	<update id="updateReaction" parameterType="reactionVO">
+		update t_review_reaction set reaction_type = #{reactionType}
+		 where review_no = #{reviewNo} and user_no = #{userNo}
+	</update>
+
+	<delete id="deleteReaction" parameterType="reactionVO">
+		delete from t_review_reaction
+		 where review_no = #{reviewNo} and user_no = #{userNo}
+	</delete>
+
+	<update id="refreshReactionCounts" parameterType="int">
+		update t_review set
+		  like_count = (select count(*) from t_review_reaction where review_no = #{reviewNo} and reaction_type = 'LIKE'),
+		  dislike_count = (select count(*) from t_review_reaction where review_no = #{reviewNo} and reaction_type = 'DISLIKE')
+		 where no = #{reviewNo}
+	</update>
+
+</mapper>
