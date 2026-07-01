@@ -1,100 +1,64 @@
-# 🎬 영화 리뷰 및 얼굴인식 로그인 사이트 (Movie Review Site)
+# 영화 리뷰 및 얼굴 인식 로그인 사이트
 
-Spring MVC 웹 애플리케이션과 Python FastAPI 얼굴 인식 시스템을 융합하여 구현한 **영화 리뷰 제공 및 생체 인식(얼굴 로그인) 기반 웹 서비스**입니다.
+스프링 MVC 기반의 영화 리뷰 커뮤니티와 Python FastAPI + MediaPipe를 연동한 얼굴인식 로그인 프로젝트입니다.
 
----
+## 주요 기능
+- **회원 관리**: 일반 회원가입, ID/비밀번호 로그인, 마이페이지(닉네임 및 비밀번호 변경)
+- **얼굴인식 로그인 및 Liveness 검증**: 
+  - 사진이나 화면 캡처 등을 이용한 부정 로그인을 방지하기 위해 정면 얼굴 등록 및 좌우 고개 회전 체크(Liveness) 단계를 거쳐 로그인 처리
+- **영화 및 리뷰 서비스**: 영화 목록 및 상세 정보 조회, 별점/한줄평 작성, 악성 리뷰 신고 및 공감(추천) 기능
+- **알림 기능**: 작성한 리뷰의 신고 처리 여부 등을 수신할 수 있는 실시간 사용자 알림
+- **관리자 기능**: 전체 회원 정보 조회 및 제재, 영화 정보 수정, 신고된 리뷰 승인/반려 관리 및 대시보드 통계 제공
 
-## 📌 프로젝트 소개
-이 프로젝트는 전통적인 회원 관리 기능(ID/PW 로그인)을 바탕으로, **실시간 얼굴 감지 및 인식 기술**을 활용한 생체인증 로그인 시스템을 통합 구현한 프로젝트입니다. 또한, 실시간 로그인 사칭(사진 업로드 등)을 방지하기 위한 **라이브니스 검증(Liveness Check, 정면 및 회전 검사)** 기능이 포함되어 있습니다.
-
----
-
-## 🛠 기술 스택
-### 💻 Web Backend & Frontend
-* **Language**: Java 8 (OpenJDK)
-* **Framework**: Spring Web MVC (Spring Framework)
-* **Database**: Oracle Database Express Edition (XE)
-* **ORM**: MyBatis
-* **View Technology**: JSP (JavaServer Pages), JSTL, HTML5, CSS3, JavaScript
-* **Server**: Apache Tomcat 9
-
-### 🤖 Face Recognition API (AI Backend)
-* **Language**: Python 3.10+
-* **Framework**: FastAPI
-* **Libraries**: OpenCV, Mediapipe (얼굴 특징점 추출 및 Pose Estimation), NumPy
-
----
-
-## 📂 프로젝트 폴더 구조
+## 파일 구조
 ```text
 movie-review-site/
 ├── src/
 │   ├── main/
-│   │   ├── java/kr/ac/kopo/              # Java 소스 코드 (Spring Controller, Service, DAO)
-│   │   │   ├── admin/                    # 관리자 페이지 기능 (회원, 영화, 리뷰, 신고 관리)
-│   │   │   ├── cast/                     # 영화 출연진 정보 관리
-│   │   │   ├── favorite/                 # 즐겨찾기(찜) 기능
-│   │   │   ├── movie/                    # 영화 목록 조회 및 상세 정보
-│   │   │   ├── notification/             # 알림 서비스 (신고 처리 및 댓글 알림 등)
-│   │   │   ├── recommend/                # 사용자 맞춤 영화 추천
-│   │   │   ├── report/                   # 악성 리뷰 신고 관리
-│   │   │   ├── review/                   # 별점 평가 및 한줄평 리뷰 작성
-│   │   │   └── user/                     # 일반/얼굴 로그인, 회원 가입 및 정보 수정
-│   │   ├── resources/config/             # 스프링 및 MyBatis 연동 설정 파일
-│   │   │   ├── spring/spring-mvc.xml     # 데이터소스(DBCP) 및 빈 등록 설정
-│   │   │   ├── mybatis/sqlMapConfig.xml  # MyBatis 설정
-│   │   │   └── sqlMap/oracle/            # 테이블별 SQL 쿼리 매퍼 (XML)
-│   │   └── webapp/
-│   │       ├── WEB-INF/jsp/              # JSP 화면 파일 (사용자, 관리자, 뷰 컴포넌트)
-│   │       └── resources/                # 정적 웹 리소스 (CSS, JS, 이미지)
+│   │   ├── java/kr/ac/kopo/                 # 백엔드 자바 소스 코드
+│   │   │   ├── admin/controller/AdminController.java  # 관리자 기능 컨트롤러
+│   │   │   ├── movie/                       # 영화 목록/상세 (MovieController, Service, DAO, VO)
+│   │   │   ├── review/                      # 리뷰 등록/신고 (ReviewController, Service, DAO, VO)
+│   │   │   ├── user/                        # 회원가입/로그인 (UserController, UserService, DAO, VO)
+│   │   │   ├── notification/                # 알림 처리 (NotificationService, DAO, VO)
+│   │   │   ├── report/                      # 신고 관리 (ReportService, DAO, VO)
+│   │   │   ├── favorite/                    # 즐겨찾기 (FavoriteService, DAO, VO)
+│   │   │   └── cast/                        # 영화 배우/감독 출연진 정보
+│   │   ├── resources/config/                # 환경 설정 및 MyBatis 매퍼
+│   │   │   ├── spring/spring-mvc.xml        # DB 접속 정보(BasicDataSource) 및 MVC 설정
+│   │   │   ├── mybatis/sqlMapConfig.xml     # MyBatis 설정
+│   │   │   └── sqlMap/oracle/               # SQL 매핑 XML 파일
+│   │   │       ├── userMapper.xml           # 사용자 관련 SQL (로그인, 회원 등록 등)
+│   │   │       ├── movieMapper.xml          # 영화 관련 SQL
+│   │   │       ├── reviewMapper.xml         # 리뷰/댓글 관련 SQL
+│   │   │       └── ...
+│   │   └── webapp/                          # 웹 리소스 및 JSP 화면
+│   │       ├── WEB-INF/jsp/                 # JSP 화면 파일
+│   │       │   ├── admin/                   # 관리자용 JSP (dashboard.jsp, reports.jsp 등)
+│   │       │   ├── movie/                   # 영화 목록 및 상세 JSP (list.jsp, detail.jsp)
+│   │       │   ├── user/                    # 회원 정보 JSP (login.jsp, register.jsp, profile.jsp)
+│   │       │   └── recommend/               # 맞춤 추천 영화 목록 JSP (index.jsp)
+│   │       └── resources/                   # CSS 및 공통 Javascript (style.css, common.js)
 │   └── sql/
-│       └── create_tables.sql             # DB 테이블 생성 스크립트 및 샘플 데이터
-├── face-api/                             # Python 얼굴인식 API 서버
-│   ├── main.py                           # FastAPI 엔드포인트 및 얼굴 매칭 로직
-│   ├── models/                           # 랜드마크 및 얼굴 인식 사전 학습 모델 (.onnx, .tflite)
-│   └── pyproject.toml / uv.lock          # Python 의존성 관리 설정
-├── pom.xml                               # Maven 빌드 및 라이브러리 관리 파일
-└── README.md                             # 프로젝트 설명서 (현재 파일)
+│       └── create_tables.sql                # 테이블 생성 및 초기 데이터 삽입 SQL 스크립트
+├── face-api/                                # 파이썬 얼굴인식 서버
+│   ├── main.py                              # FastAPI 서버 실행 코드 (인식, 검증, Liveness API)
+│   ├── models/                              # 얼굴 랜드마크 및 감지 사전 학습 모델 (.onnx, .tflite, .task)
+│   └── pyproject.toml                       # 파이썬 가상환경 의존성 설정 파일
+└── pom.xml                                  # Maven 라이브러리 의존성 파일
 ```
 
----
+## 기술 스택
+- **Web Backend**: Java 8, Spring Web MVC, MyBatis, Oracle DB, Apache Tomcat 9
+- **Face API Backend**: Python 3.10+, FastAPI, OpenCV, Mediapipe
+- **Frontend**: JSP, HTML5, CSS3, JavaScript
 
-## 🔑 주요 기능
-
-### 1. 회원 및 얼굴 인식 서비스
-* **통합 회원가입 및 로그인**: ID/비밀번호 기반 회원가입 시 얼굴 등록을 선택적으로 병행할 수 있습니다.
-* **얼굴인식 로그인**: 사용자의 이미지를 캡처하여 데이터베이스의 저장된 얼굴 인코딩 데이터와 1:1 대조하여 매칭되는 회원을 로그인 처리합니다.
-* **보안 라이브니스 검증(Liveness)**:
-  * **1단계 (정면 체크)**: 사용자의 정면 얼굴 및 코 위치의 비율을 측정해 기본 베이스라인을 잡습니다.
-  * **2단계 (좌우 회전 체크)**: 지시에 따라 얼굴을 좌우로 올바르게 회전했는지 각도(Pose)를 추적하여 실제 사람임을 검증합니다.
-
-### 2. 영화 리뷰 및 커뮤니티 서비스
-* **영화 정보 제공**: 최신/인기 영화 정보 조회 및 상세 줄거리, 평균 평점 확인.
-* **리뷰 및 리액션**: 별점 평점 및 코멘트 등록 기능, 유용한 리뷰에 대한 반응 표시.
-* **악성 리뷰 신고 및 관리**: 관리자 승인 하에 부적절한 리뷰를 처리하고 해당 회원에게 알림을 발송합니다.
-* **개인 맞춤형 추천**: 사용자의 시청 이력과 선호를 기반으로 한 추천 알고리즘 제공.
-
----
-
-## 🚀 실행 및 빌드 방법
-
-### 1. 데이터베이스 세팅
-1. Oracle DB에 접속합니다. (`spring-mvc.xml` 내 기본 설정은 `hr/hr` 계정입니다.)
-2. `src/sql/create_tables.sql` 스크립트를 실행하여 필요한 테이블, 시퀀스를 생성하고 초기 영화 데이터를 생성합니다.
-
-### 2. Python 얼굴인식 API 서버 구동
-1. Python 3.10 이상 버전을 준비합니다.
-2. `face-api/` 폴더로 이동하여 의존성 패키지를 설치합니다.
-   ```bash
-   cd face-api
-   pip install -r requirements.txt  # 혹은 uv sync 실행
-   ```
-3. FastAPI 서버를 실행합니다. (기본 포트: `8000`)
-   ```bash
-   python main.py
-   ```
-
-### 3. 스프링 웹 서버 구동
-1. Eclipse 또는 IntelliJ IDE에 `movie-review-site` 프로젝트를 Import합니다.
-2. `src/main/resources/config/spring/spring-mvc.xml` 파일에서 본인의 Oracle DB 접속 환경(호스트, 포트, 계정 정보)과 일치하는지 확인합니다.
-3. Apache Tomcat 9 서버를 연동하여 프로젝트를 실행합니다.
+## 실행 방법
+1. **데이터베이스 설정**:
+   - Oracle DB에 접속하여 `src/sql/create_tables.sql`에 작성된 테이블 생성 및 초기 영화 데이터를 삽입합니다.
+   - `spring-mvc.xml` 내의 `dataSource` 빈 설정을 본인의 로컬 DB 포트 및 계정 정보와 맞춥니다.
+2. **FastAPI 서버 구동**:
+   - `face-api` 디렉토리로 이동하여 의존성 패키지를 설치합니다 (`pip install -r requirements.txt` 또는 `uv sync` 실행)
+   - `python main.py` 명령어로 서버를 구동합니다. (기본 포트: 8000)
+3. **웹 프로젝트 실행**:
+   - 이클립스 등의 IDE로 프로젝트를 불러온 후 Tomcat 9 서버에 배포하여 실행합니다.
